@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
 def run = System.getenv('GITHUB_RUN_NUMBER') ?: '1'
-// Clave fija: solo si estan los secretos KEYSTORE_B64 y KEYSTORE_PASS en el repo.
+// Clave fija: se usa cuando estan los secretos KEYSTORE_B64 y KEYSTORE_PASS del repo.
 def clavePass = System.getenv('KEYSTORE_PASS')
 def claveArchivo = file('luces.jks')
 def tieneClave = clavePass && claveArchivo.exists()
