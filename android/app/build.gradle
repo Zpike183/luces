@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.zpike183.luces'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.zpike183.luces'
+        minSdk 24
+        targetSdk 35
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    // Firma: si existen los secretos del repo (KEYSTORE_B64 / KEYSTORE_PASS) usa esa clave fija;
+    // si no, firma con la clave debug de la compilacion.
+    def ks = file('luces.jks')
+    signingConfigs {
+        if (ks.exists()) {
+            luces {
+                storeFile ks
+                storePassword System.getenv('KEYSTORE_PASS')
+                keyAlias 'luces'
+                keyPassword System.getenv('KEYSTORE_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks.exists() ? signingConfigs.luces : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
