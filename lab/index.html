@@ -56,6 +56,11 @@
   #log{font:12px/1.4 ui-monospace,monospace;color:var(--dim);white-space:pre-wrap;max-height:180px;overflow:auto}
   .warnbox{border-color:var(--warn);color:var(--warn);display:none}
   .rgb{display:grid;gap:8px;margin-top:14px}
+  .bars{display:grid;gap:14px;margin-top:16px}
+  .bar{-webkit-appearance:none;appearance:none;width:100%;height:34px;border-radius:17px;outline:none;border:1px solid var(--line);margin:0}
+  .bar::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:transparent;border:4px solid #fff;box-shadow:0 0 0 2px #000,0 2px 6px #000a}
+  .bar::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:transparent;border:4px solid #fff;box-shadow:0 0 0 2px #000}
+  #hueBar{background:linear-gradient(90deg,#f00,#ff0 16.6%,#0f0 33.3%,#0ff 50%,#00f 66.6%,#f0f 83.3%,#f00)}
   .rgbrow{display:flex;align-items:center;gap:10px}
   .rgbrow b{width:14px}
   .rgbrow input[type=range]{flex:1}
@@ -122,6 +127,10 @@
       <div class="name">Color para todas</div>
       <div class="sub">Se aplica a las luces marcadas como "compartir"</div>
     </div>
+  </div>
+  <div class="bars">
+    <input type="range" class="bar" id="hueBar" min="0" max="359" value="0" aria-label="Tono">
+    <input type="range" class="bar" id="satBar" min="0" max="100" value="0" aria-label="Hacia el blanco">
   </div>
   <div class="rgb" id="rgb">
     <div class="rgbrow"><b style="color:#ff5050">R</b><input type="range" min="0" max="255" data-c="0"><input type="number" min="0" max="255" inputmode="numeric" data-c="0"></div>
@@ -722,12 +731,40 @@ rgbInputs.forEach(inp => inp.addEventListener('input', () => {
   c[inp.dataset.c] = v;
   $('#color').value = '#' + c.map(x => x.toString(16).padStart(2,'0')).join('');
   rgbInputs.forEach(i => { if (i !== inp && i.dataset.c === inp.dataset.c) i.value = v; });
+  if (typeof syncBars === 'function') syncBars();
   applyShared();
 }));
 rgbInputs.forEach(inp => inp.addEventListener('blur', syncRgbFromColor));
 syncRgbFromColor();
 
 $('#color').addEventListener('input', () => { syncRgbFromColor(); applyShared(); });
+
+/* ---------- Barras de color (tono + hacia el blanco) ---------- */
+const barHex = rgb => '#' + rgb.map(x => x.toString(16).padStart(2,'0')).join('');
+function paintSatBar(){
+  $('#satBar').style.background = `linear-gradient(90deg,#fff,${barHex(hsv(+$('#hueBar').value))})`;
+}
+function syncBars(){
+  const c = currentColor(), mx = Math.max(...c), mn = Math.min(...c);
+  if (mx && mx !== mn) $('#hueBar').value = Math.round(hueOf(c));   // el blanco no tiene tono: se deja donde estaba
+  $('#satBar').value = mx ? Math.round((mx - mn) / mx * 100) : 0;
+  paintSatBar();
+}
+function fromBars(){
+  $('#color').value = barHex(hsv(+$('#hueBar').value, +$('#satBar').value / 100));
+  syncRgbFromColor(); paintSatBar(); applyShared();
+}
+['#hueBar', '#satBar'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    // al tocar el tono partiendo del blanco, que el color se vea pleno
+    if (id === '#hueBar' && +$('#satBar').value === 0) $('#satBar').value = 100;
+    fromBars();
+  });
+  $(id).addEventListener('change', () => setTimeout(applyShared, 150)); // al soltar, se manda el color final otra vez
+});
+const _syncRgb = syncRgbFromColor;
+syncRgbFromColor = function(){ _syncRgb(); syncBars(); };
+syncBars();
 $('#connectAll').onclick = connectAll;
 $('#allOn').onclick  = () => LIGHTS.filter(L => L.char).forEach(L => setPower(L, true));
 $('#allOff').onclick = () => OPTS.farewell ? farewellSequence() : LIGHTS.filter(L => L.char).forEach(L => setPower(L, false));
