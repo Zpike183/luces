@@ -119,18 +119,6 @@
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="vozCont"> Escucha continua (responde cuando empezás con "KITT", "208" o "K208")</label>
 </div>
 
-<!-- VISTA 3D -->
-<div class="card">
-  <div class="row" style="justify-content:space-between">
-    <div><div class="name">Vista 3D</div><div class="sub">Girá el auto con el dedo, pellizcá para acercar</div></div>
-    <input type="color" id="car3dColor" value="#9a9ca6" title="Color del auto" style="width:44px;height:36px;border-radius:10px">
-  </div>
-  <div style="margin-top:12px;border-radius:14px;overflow:hidden;touch-action:none"><canvas id="car3d" style="display:block;width:100%;height:300px;touch-action:none"></canvas></div>
-  <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
-    <button class="small" data-view="frente">Frente</button><button class="small" data-view="costado">Costado</button><button class="small" data-view="atras">Atrás</button><button class="small" data-view="interior">Interior</button><button class="small" id="car3dAuto">⟳ Girar solo</button>
-  </div>
-</div>
-
 <!-- COLOR COMPARTIDO -->
 <div class="card">
   <div class="big-color">
@@ -504,7 +492,6 @@ function colorFor(L){
   return L.share || !own ? currentColor() : hexToRgb(own.value);
 }
 function sendColor(L, rgb, fromFx){
-  L.viewRgb = rgb; // para la vista 3D
   if (!fromFx){
     L.lastRgb = rgb; saveLast();
     if (fxOn(L) && (fx || mus)){ fxSel = (fxSel || LIGHTS.map(x => x.id)).filter(id => id !== L.id); store.set('fx-targets', fxSel); renderFxLights(); if (!fxTargets().length){ stopFx(true); stopMusic(true); } }
@@ -520,7 +507,6 @@ function sendColor(L, rgb, fromFx){
 }
 function setPower(L, on){
   L.power = on; L.lastPower = on; saveLast(); renderPower(L);
-  if (on) L.viewRgb = colorFor(L);
   if (!L.char) return Promise.resolve();
   const p = P(L);
   return enqueue(L, async () => {
@@ -809,7 +795,6 @@ const toHex = rgb => '#' + rgb.map(x => x.toString(16).padStart(2,'0')).join('')
 
 /* ---------- Envío "en vivo" para efectos y música (no se guarda como último color) ---------- */
 function liveSend(L, rgb){
-  L.viewRgb = rgb; // para la vista 3D
   if (!L.char || L.inflight) return;           // si el controlador está ocupado, se saltea un cuadro
   L.inflight = true;
   enqueue(L, () => writeCmds(L, P(L).color(finalColor(L, rgb)), true)).finally(() => { L.inflight = false; });
@@ -1262,7 +1247,6 @@ $('#mic').onclick = () => { if (listening && !continuous){ rec.stop(); return; }
 $('#vozCont').onchange = e => { setContinuous(e.target.checked); if (continuous) startListening(); else if (rec) rec.stop(); };
 if (location.protocol !== 'https:' && location.hostname !== 'localhost') $('#vozWarn').classList.remove('hide');
 if (!SR) $('#vozTxt').textContent = 'Este navegador no reconoce voz. Usá Chrome.';
-window.labLights = { get list(){ return LIGHTS; }, colorFor, bright }; // para la vista 3D
 window.kittDirectiva = runCommand; // para probar o para que otro programa mande directivas
 try { speechSynthesis.getVoices(); } catch {}
 
@@ -1273,6 +1257,5 @@ tryAutoReconnect();
 log(hasBT ? 'Listo. Cerrá las apps originales y tocá "Conectar todas".' : 'Bluetooth no disponible en este navegador.');
 })();
 </script>
-<script type="module" src="auto3d.js"></script>
 </body>
 </html>

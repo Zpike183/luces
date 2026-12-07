@@ -1,4 +1,4 @@
-// Luces Lab · Vista 3D del 208 con las luces en vivo
+// Vista 3D del 208: girar el auto y probar colores de luces
 import * as THREE from './vendor/three.module.js';
 
 const canvas = document.getElementById('car3d');
@@ -161,14 +161,14 @@ for (const s of [-1, 1]){
 }
 
 // ---------- Estado de cada luz según la app ----------
+// estado de cada luz según los controles de la página
 function stateOf(id){
-  const A = window.labLights; if (!A) return null;
-  const L = A.list.find(x => x.id === id);
-  if (!L || (L.char && L.power === false)) return null;   // sin conectar se muestra como vista previa
-  let rgb;
-  try { rgb = (L.char && L.viewRgb) ? L.viewRgb : A.colorFor(L); } catch { rgb = [255, 255, 255]; }
-  let k = 1; try { if (L.dim) k = A.bright(L.level); } catch {}
-  return new THREE.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255).multiplyScalar(k);
+  const on = document.getElementById('on-' + id), col = document.getElementById('col-' + id);
+  if (!on || !on.checked) return null;
+  let k = 1;
+  const lv = document.getElementById('lv-' + id);
+  if (lv) k = lv.value >= 100 ? 1 : 0.08 + 0.92 * Math.pow(lv.value / 100, 2);
+  return new THREE.Color(col.value).multiplyScalar(k);
 }
 const OFF = new THREE.Color(0x0a0a0c);
 function updateLights(){
@@ -216,9 +216,16 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
 });
 document.getElementById('car3dAuto').onclick = () => { auto = true; anim = null; };
 const colorIn = document.getElementById('car3dColor');
-try { const saved = localStorage.getItem('lab-car-color'); if (saved) colorIn.value = saved; } catch {}
+try { const saved = localStorage.getItem('auto3d-car-color'); if (saved) colorIn.value = saved; } catch {}
 paint.color.set(colorIn.value);
-colorIn.oninput = () => { paint.color.set(colorIn.value); try { localStorage.setItem('lab-car-color', colorIn.value); } catch {} };
+colorIn.oninput = () => { paint.color.set(colorIn.value); try { localStorage.setItem('auto3d-car-color', colorIn.value); } catch {} };
+
+// los colores de las luces se recuerdan
+document.querySelectorAll('.luz input').forEach(inp => {
+  const k = 'auto3d-' + inp.id;
+  try { const v = localStorage.getItem(k); if (v !== null){ if (inp.type === 'checkbox') inp.checked = v === '1'; else inp.value = v; } } catch {}
+  inp.addEventListener('input', () => { try { localStorage.setItem(k, inp.type === 'checkbox' ? (inp.checked ? '1' : '0') : inp.value); } catch {} });
+});
 
 // ---------- Bucle (solo dibuja si la tarjeta está a la vista) ----------
 let visible = true;
