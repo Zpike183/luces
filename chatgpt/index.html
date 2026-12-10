@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peugeot 208 Feline 2014 · Visor 360°</title>
+<style>
+:root{--bg:#080d14;--panel:#101a26;--line:#26384a;--cyan:#54dfff;--muted:#8da3b8;--text:#edf7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#142638 0,#080d14 65%);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #1c2b3b;background:#08111bdc;backdrop-filter:blur(12px);position:relative;z-index:2}
+.brand{display:flex;gap:12px;align-items:center}.mark{width:38px;height:38px;border:1px solid #3c7189;border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-weight:800;letter-spacing:-2px;box-shadow:0 0 22px #2bd4ff22}
+h1{font-size:15px;margin:0;letter-spacing:.12em;text-transform:uppercase}header small{color:var(--muted);display:block;font-size:10px;letter-spacing:.17em;margin-top:3px}
+.status{color:#82e6bd;font-size:11px;letter-spacing:.12em}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:16px;max-width:1500px;margin:auto}
+.viewer{min-height:610px;position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#101d2a 0%,#0b1420 55%,#080e17 100%);box-shadow:0 20px 70px #0008}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;z-index:1;pointer-events:none}.toplabel{top:18px;left:20px}.toplabel b{font-size:12px;letter-spacing:.16em}.toplabel span{display:block;color:var(--muted);font-size:10px;margin-top:4px;letter-spacing:.1em}
+.hint{bottom:18px;left:20px;color:#91a9bd;font-size:11px;background:#07111bbd;border:1px solid #26394b;border-radius:30px;padding:8px 12px}
+.viewtag{right:18px;top:18px;color:var(--cyan);font-size:10px;letter-spacing:.14em;border:1px solid #286078;background:#07131dcc;padding:7px 10px;border-radius:8px}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#111e2b,#0b131e);padding:17px;height:max-content}
+.panel h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9eb4c8;margin:2px 0 13px}
+.group{padding:0 0 16px;margin-bottom:15px;border-bottom:1px solid #203142}.group:last-child{border:0;margin:0;padding:0}
+.btnrow{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+button{font:inherit;color:#dcecf8;background:#142333;border:1px solid #2b4054;border-radius:9px;padding:10px 9px;cursor:pointer;transition:.18s}
+button:hover{border-color:#5acbe9;background:#1a3043}button.active{border-color:#55dafa;color:#72e4ff;background:#123144;box-shadow:inset 0 0 0 1px #55dafa22}
+button.wide{width:100%;margin-top:7px}button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.swatch{width:25px;height:25px;padding:0;border-radius:50%;border:2px solid #526579}.swatch.active{outline:2px solid var(--cyan);outline-offset:2px}
+label{display:flex;justify-content:space-between;color:#c3d4e2;font-size:12px;margin:10px 0 7px}input[type=range]{width:100%;accent-color:#56dafa}
+.toggle{display:flex;align-items:center;justify-content:space-between;margin:9px 0;color:#c3d4e2;font-size:12px}.toggle input{accent-color:#54dfff;width:16px;height:16px}
+.note{font-size:10px;color:#7f97ac;line-height:1.5;margin-top:12px}
+footer{max-width:1500px;margin:0 auto;padding:0 18px 18px;color:#71899f;font-size:10px;display:flex;justify-content:space-between;gap:10px}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:10px}.viewer{min-height:54vh;height:54vh}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.group{margin:0;padding:0;border:0}.panel h2{margin-top:0}header{padding:14px}.status{display:none}footer{display:block}}
+@media(max-width:520px){.panel{grid-template-columns:1fr 1fr}.viewer{min-height:390px;height:52vh}.btnrow{grid-template-columns:1fr 1fr}.toplabel{left:13px;top:13px}.hint{left:12px;bottom:12px;font-size:9px}.viewtag{right:12px;top:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark">208</div><div><h1>Peugeot 208 Feline</h1><small>2014 · INTERACTIVE 360° EXPLORER</small></div></div>
+ <div class="status">● VISOR 3D ACTIVO</div>
+</header>
+<main class="layout">
+ <section class="viewer">
+  <canvas id="stage"></canvas>
+  <div class="overlay toplabel"><b>EXTERIOR / INTERIOR</b><span>ROTACIÓN LIBRE · INSPECCIÓN VISUAL</span></div>
+  <div class="overlay viewtag" id="viewtag">VISTA 3/4</div>
+  <div class="overlay hint">↔ Arrastrá para girar · Pellizcá o usá la rueda para zoom</div>
+ </section>
+ <aside class="panel">
+  <section class="group">
+   <h2>Vistas rápidas</h2>
+   <div class="btnrow">
+    <button data-view="front">Frente</button><button data-view="side">Lateral</button>
+    <button data-view="rear">Trasera</button><button data-view="top">Superior</button>
+   </div>
+   <button class="wide active" id="orbit">⟳ Rotación automática</button>
+  </section>
+  <section class="group">
+   <h2>Carrocería</h2>
+   <div class="swatches">
+    <button class="swatch active" data-color="#bfc8d0" style="background:#bfc8d0" aria-label="Gris plata"></button>
+    <button class="swatch" data-color="#101820" style="background:#101820" aria-label="Negro"></button>
+    <button class="swatch" data-color="#9e1723" style="background:#9e1723" aria-label="Rojo"></button>
+    <button class="swatch" data-color="#164d83" style="background:#164d83" aria-label="Azul"></button>
+    <button class="swatch" data-color="#eeeeea" style="background:#eeeeea" aria-label="Blanco"></button>
+   </div>
+   <label for="brightness">Iluminación <span id="brightval">75%</span></label>
+   <input id="brightness" type="range" min="20" max="120" value="75">
+  </section>
+  <section class="group">
+   <h2>Luces RGB</h2>
+   <div class="toggle"><span>Encender iluminación</span><input id="rgb" type="checkbox" checked></div>
+   <div class="swatches">
+    <button class="swatch active" data-rgb="#21dfff" style="background:#21dfff" aria-label="Cian"></button>
+    <button class="swatch" data-rgb="#39ff65" style="background:#39ff65" aria-label="Verde"></button>
+    <button class="swatch" data-rgb="#ff2eae" style="background:#ff2eae" aria-label="Rosa"></button>
+    <button class="swatch" data-rgb="#ff3b28" style="background:#ff3b28" aria-label="Rojo"></button>
+    <button class="swatch" data-rgb="#a46aff" style="background:#a46aff" aria-label="Violeta"></button>
+   </div>
+  </section>
+  <section class="group">
+   <h2>Inspección</h2>
+   <div class="toggle"><span>Mostrar interior</span><input id="interior" type="checkbox"></div>
+   <div class="toggle"><span>Abrir puertas</span><input id="doors" type="checkbox"></div>
+   <div class="toggle"><span>Abrir capó</span><input id="hood" type="checkbox"></div>
+   <button class="wide" id="reset">↺ Restablecer vehículo</button>
+  </section>
+  <p class="note">Modelo 3D conceptual interactivo inspirado en el Peugeot 208 Feline 2014. Las proporciones y detalles son aproximados; no es un escaneo CAD oficial.</p>
+ </aside>
+</main>
+<footer><span>PEUGEOT 208 · VISOR CONCEPTUAL 360°</span><span>Diseñado para exploración en móvil y escritorio</span></footer>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const canvas=document.querySelector('#stage'), scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b1520); scene.fog=new THREE.Fog(0x0b1520,12,28);
+const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(6,3.2,7);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=4;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,1,0);
+scene.add(new THREE.HemisphereLight(0xb9d9ff,0x17202b,2));
+const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(5,8,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const rim=new THREE.DirectionalLight(0x58cfff,2.2);rim.position.set(-6,4,-5);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(20,64),new THREE.MeshStandardMaterial({color:0x101a25,roughness:.82,metalness:.15}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(30,60,0x294458,0x1a2c3c);grid.position.y=-.025;scene.add(grid);
+const car=new THREE.Group();scene.add(car);
+const bodyMat=new THREE.MeshPhysicalMaterial({color:0xbfc8d0,metalness:.72,roughness:.26,clearcoat:.9,clearcoatRoughness:.18});
+const darkMat=new THREE.MeshStandardMaterial({color:0x111820,metalness:.35,roughness:.32});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x152a3a,metalness:.25,roughness:.12,transparent:true,opacity:.78,clearcoat:1});
+const trimMat=new THREE.MeshStandardMaterial({color:0x090d12,metalness:.35,roughness:.35});
+const chrome=new THREE.MeshStandardMaterial({color:0xb9c8d3,metalness:.9,roughness:.2});
+const tireMat=new THREE.MeshStandardMaterial({color:0x080a0d,roughness:.88});
+const rimMat=new THREE.MeshStandardMaterial({color:0x8998a5,metalness:.88,roughness:.22});
+const lampMat=new THREE.MeshStandardMaterial({color:0xdff8ff,emissive:0x8bdfff,emissiveIntensity:1.5});
+const redLamp=new THREE.MeshStandardMaterial({color:0xff334b,emissive:0xff1029,emissiveIntensity:1.1});
+const rgbMat=new THREE.MeshStandardMaterial({color:0x21dfff,emissive:0x21dfff,emissiveIntensity:2});
+function matMesh(geo,mat,parent=car,pos=[0,0,0],rot=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function box(parent,mat,pos,scale,bevel=0){let g=new THREE.BoxGeometry(...scale);return matMesh(g,mat,parent,pos)}
+// Main lower body and sculpted upper shell
+box(car,bodyMat,[0,.78,0],[1.82,.62,4.05]);
+const cabin=matMesh(new THREE.CapsuleGeometry(.83,.95,6,16),bodyMat,car,[0,1.42,-.05],[Math.PI/2,0,0]);cabin.scale.set(1,.74,1); 
+// Hood and rear deck panels
+box(car,bodyMat,[0,1.02,1.35],[1.78,.16,1.05]);
+box(car,bodyMat,[0,1.03,-1.53],[1.76,.18,.78]);
+// Windows: front, rear, side panels
+const windshield=matMesh(new THREE.BoxGeometry(1.48,.035,.86),glassMat,car,[0,1.68,.68],[.52,0,0]);
+const rearGlass=matMesh(new THREE.BoxGeometry(1.48,.035,.7),glassMat,car,[0,1.66,-.86],[-.58,0,0]);
+for(const s of [-1,1]){
+ const side=matMesh(new THREE.BoxGeometry(.025,.48,1.55),glassMat,car,[s*.835,1.52,-.05]);
+ // window divider
+ box(car,trimMat,[s*.852,1.52,-.04],[.035,.5,.035]);
+ // mirrors
+ const mirror=matMesh(new THREE.SphereGeometry(.13,16,12),bodyMat,car,[s*.99,1.48,.72]);mirror.scale.set(1,.7,1.2);
+ // door seams / handles
+ box(car,trimMat,[s*.916,1.03,.22],[.018,.018,.28]);
+ box(car,chrome,[s*.927,1.18,.12],[.018,.035,.18]);
+}
+// bumpers and grille
+box(car,trimMat,[0,.63,2.04],[1.58,.34,.16]);
+box(car,darkMat,[0,.71,2.13],[.8,.17,.025]);
+for(let i=-3;i<=3;i++)box(car,chrome,[i*.105,.71,2.148],[.025,.11,.012]);
+box(car,trimMat,[0,.54,-2.04],[1.55,.28,.16]);
+for(const s of [-1,1]){
+ // headlamps and rear lamps
+ const h=matMesh(new THREE.BoxGeometry(.43,.15,.055),lampMat,car,[s*.59,.91,2.055]);h.rotation.z=s*-.13;
+ const r=matMesh(new THREE.BoxGeometry(.32,.2,.06),redLamp,car,[s*.66,.96,-2.055]);r.rotation.z=s*.2;
+ // fogs
+ matMesh(new THREE.CircleGeometry(.075,20),lampMat,car,[s*.61,.58,2.14],[0,0,0]);
+}
+// Wheels with layered alloy rims
+const wheels=[];
+for(const x of [-.91,.91])for(const z of [-1.28,1.28]){
+ const wheel=new THREE.Group();wheel.position.set(x,.55,z);car.add(wheel);wheels.push(wheel);
+ const tire=matMesh(new THREE.CylinderGeometry(.48,.48,.25,40),tireMat,wheel,[0,0,0],[0,0,Math.PI/2]);tire.castShadow=true;
+ const hub=matMesh(new THREE.CylinderGeometry(.34,.34,.27,32),rimMat,wheel,[0,0,0],[0,0,Math.PI/2]);
+ matMesh(new THREE.CylinderGeometry(.13,.13,.29,24),darkMat,wheel,[0,0,0],[0,0,Math.PI/2]);
+ for(let i=0;i<10;i++){let a=i*Math.PI/5;const spoke=matMesh(new THREE.BoxGeometry(.055,.27,.045),chrome,wheel,[0,Math.cos(a)*.22,Math.sin(a)*.22],[a,0,0]);}
+}
+// Underbody
+box(car,trimMat,[0,.39,0],[1.45,.18,3.2]);
+// Interior group, visible through open panels / toggle
+const interior=new THREE.Group();car.add(interior);
+box(interior,darkMat,[0,1.15,0],[1.25,.18,2.15]);
+for(const s of [-1,1]){
+ const seatMat=new THREE.MeshStandardMaterial({color:0x292d32,roughness:.85});
+ for(const z of [-.48,.48]){
+  box(interior,seatMat,[s*.43,1.35,z],[.38,.48,.42]);
+  box(interior,seatMat,[s*.43,1.62,z-.08],[.38,.48,.15]);
+ }
+}
+box(interior,darkMat,[0,1.45,.64],[1.2,.18,.18]);
+const dash=box(interior,trimMat,[0,1.53,.88],[1.32,.22,.3]);
+const steering=matMesh(new THREE.TorusGeometry(.17,.025,8,24),darkMat,interior,[-.43,1.58,.78],[0,0,0]);
+interior.visible=false;
+// Hinged doors
+const doors=[];
+for(const s of [-1,1]){
+ const pivot=new THREE.Group();pivot.position.set(s*.86,1.03,.72);car.add(pivot);
+ const door=matMesh(new THREE.BoxGeometry(.055,.56,1.23),bodyMat,pivot,[s*.02,-.03,-.47]);door.rotation.x=0;
+ box(pivot,glassMat,[s*.02,.37,-.47],[.045,.42,1.0]);
+ doors.push({pivot,side:s});
+}
+// Hood pivot, front edge hinges near windscreen
+const hoodPivot=new THREE.Group();hoodPivot.position.set(0,1.08,.82);car.add(hoodPivot);
+matMesh(new THREE.BoxGeometry(1.78,.13,1.12),bodyMat,hoodPivot,[0,0,.55]);
+// subtle RGB underglow
+const underGlow=new THREE.PointLight(0x21dfff,2.2,5);underGlow.position.set(0,.18,0);car.add(underGlow);
+const glowStrips=[];
+for(const s of [-1,1]){const strip=matMesh(new THREE.BoxGeometry(.035,.025,2.8),rgbMat,car,[s*.94,.24,0]);glowStrips.push(strip);}
+const headGlow=new THREE.PointLight(0x21dfff,0,3);headGlow.position.set(0,.9,2.3);car.add(headGlow);
+let rgbColor=0x21dfff, auto=true, doorsOpen=false, hoodOpen=false, targetColor='#bfc8d0';
+function setRGB(hex){rgbColor=new THREE.Color(hex).getHex();rgbMat.color.set(hex);rgbMat.emissive.set(hex);underGlow.color.set(hex);headGlow.color.set(hex);}
+function setView(v){auto=false;document.querySelector('#orbit').classList.remove('active');let p={front:[0,2.1,8],side:[8,2.1,0],rear:[0,2.1,-8],top:[.1,9,.1]}[v];camera.position.set(...p);controls.target.set(0,1,0);controls.update();document.querySelector('#viewtag').textContent=({front:'VISTA FRONTAL',side:'VISTA LATERAL',rear:'VISTA TRASERA',top:'VISTA SUPERIOR'})[v];}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelector('#orbit').onclick=()=>{auto=!auto;document.querySelector('#orbit').classList.toggle('active',auto)};
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{bodyMat.color.set(b.dataset.color);document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('active',x===b))});
+document.querySelectorAll('[data-rgb]').forEach(b=>b.onclick=()=>{setRGB(b.dataset.rgb);document.querySelectorAll('[data-rgb]').forEach(x=>x.classList.toggle('active',x===b))});
+document.querySelector('#rgb').onchange=e=>{let on=e.target.checked;underGlow.intensity=on?2.2:0;headGlow.intensity=on?1.3:0;glowStrips.forEach(x=>x.visible=on)};
+document.querySelector('#interior').onchange=e=>interior.visible=e.target.checked;
+document.querySelector('#doors').onchange=e=>{doorsOpen=e.target.checked;doors.forEach(d=>d.pivot.rotation.y=doorsOpen?d.side*-.95:0)};
+document.querySelector('#hood').onchange=e=>{hoodOpen=e.target.checked;hoodPivot.rotation.x=hoodOpen?-.82:0};
+document.querySelector('#brightness').oninput=e=>{let v=+e.target.value/75;renderer.toneMappingExposure=v;document.querySelector('#brightval').textContent=e.target.value+'%'};
+document.querySelector('#reset').onclick=()=>{bodyMat.color.set('#bfc8d0');doorsOpen=hoodOpen=false;doors.forEach(d=>d.pivot.rotation.y=0);hoodPivot.rotation.x=0;interior.visible=false;document.querySelector('#doors').checked=false;document.querySelector('#hood').checked=false;document.querySelector('#interior').checked=false;document.querySelector('#rgb').checked=true;underGlow.intensity=2.2;headGlow.intensity=1.3;glowStrips.forEach(x=>x.visible=true);camera.position.set(6,3.2,7);controls.target.set(0,1,0);controls.update();auto=true;document.querySelector('#orbit').classList.add('active');document.querySelector('#viewtag').textContent='VISTA 3/4'};
+const resize=()=>{const r=canvas.getBoundingClientRect();camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height,false)};new ResizeObserver(resize).observe(canvas);resize();
+let last=0;function animate(t){requestAnimationFrame(animate);if(auto){car.rotation.y+=.0026;document.querySelector('#viewtag').textContent='VISTA 360°'}controls.update();renderer.render(scene,camera)}requestAnimationFrame(animate);
+</script>
+</body></html>
