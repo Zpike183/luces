@@ -83,6 +83,8 @@
   .scenes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .scene{position:relative;display:flex;align-items:center;gap:8px;border-radius:20px;padding:8px 14px}
   .scene .dots{display:flex;gap:3px}
+  .scene.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+  .scene.on::after{content:"activa";font-size:11px;color:var(--red);margin-left:2px}
   .scene .dots i{width:12px;height:12px;border-radius:50%;display:block;border:1px solid #0006}
   .scene .x{display:none;margin-left:4px;color:var(--red)}
   .scenes.editing .scene .x{display:inline}
@@ -245,6 +247,7 @@
 </div>
 
 <button id="connectAll" style="width:100%;margin-bottom:10px">Conectar todas</button>
+<div id="nextConn" class="hide" style="margin-bottom:10px"><button style="width:100%;background:#2a1414;border-color:var(--red)"></button></div>
 <div class="actions">
   <button class="primary" id="allOn">Prender todas</button>
   <button id="allOff">Apagar todas</button>
@@ -462,14 +465,29 @@ async function connectAll(){
       }
     } catch {}
   }
+  const nuevas = [];
   for (const L of LIGHTS){
     if (L.char) continue;
     if (L.device){ try { await attach(L, L.device); continue; } catch (e){ log(`${L.name}: ${e.message}`); } }
-    await connect(L);
+    nuevas.push(L);
+  }
+  // Chrome deja abrir una sola ventana de búsqueda por toque: la primera va ahora, las demás con un botón cada una
+  if (nuevas.length){
+    if (navigator.userActivation && !navigator.userActivation.isActive) showNext(nuevas);   // el toque ya venció: todas con botón
+    else { await connect(nuevas[0]); showNext(nuevas.slice(1)); }
   }
   bulkConnect = false;
   if (OPTS.welcome) welcomeSequence();
   else if (OPTS.restore) LIGHTS.filter(L => L.char && L.lastRgb).forEach(L => { setPower(L, L.lastPower !== false); if (L.lastPower !== false) sendColor(L, L.lastRgb); });
+}
+function showNext(queue){
+  const bar = $('#nextConn');
+  queue = queue.filter(L => !L.char);
+  if (!queue.length){ bar.classList.add('hide'); return; }
+  const L = queue[0];
+  bar.querySelector('button').textContent = `Buscar ${L.name} (${queue.length} sin conectar)`;
+  bar.querySelector('button').onclick = async () => { bar.classList.add('hide'); await connect(L); showNext(queue.slice(1)); };
+  bar.classList.remove('hide');
 }
 function disconnect(L){
   clearTimeout(L.rpt);
@@ -487,7 +505,10 @@ function finalColor(L, rgb){
   const cal = L.cal || [100,100,100];
   return reorder(rgb.map((v, i) => Math.round(v * k * cal[i] / 100)), L.order);
 }
+let activeScene = null;   // escena aplicada; se desactiva al elegir un color a mano
+function clearScene(){ if (activeScene){ activeScene = null; renderScenes(); } }
 function colorFor(L){
+  if (activeScene && activeScene.colors[L.id]) return hexToRgb(activeScene.colors[L.id]);
   const own = document.getElementById('own-' + L.id);
   return L.share || !own ? currentColor() : hexToRgb(own.value);
 }
@@ -516,6 +537,7 @@ function setPower(L, on){
 }
 let pending = null;
 function applyShared(){
+  clearScene();
   if (pending) return;
   pending = setTimeout(() => {
     pending = null;
@@ -587,7 +609,7 @@ function renderCard(L){
     q('#own-' + L.id).style.opacity = L.share ? .3 : 1;
     sendColor(L, colorFor(L));
   };
-  q('#own-' + L.id).oninput = e => { if (!L.share) sendColor(L, hexToRgb(e.target.value)); };
+  q('#own-' + L.id).oninput = e => { if (!L.share){ clearScene(); sendColor(L, hexToRgb(e.target.value)); } };
   if (L.dim){
     let tm = null;
     q('#lv-' + L.id).oninput = e => {
@@ -945,7 +967,7 @@ function renderScenes(){
   const box = $('#scenes'); box.innerHTML = '';
   scenes.forEach((sc, i) => {
     const b = document.createElement('button');
-    b.className = 'scene';
+    b.className = 'scene' + (activeScene === sc ? ' on' : '');
     const dots = LIGHTS.map(L => sc.colors[L.id] ? `<i style="background:${sc.colors[L.id]}"></i>` : '').join('');
     b.innerHTML = `<span class="dots">${dots}</span>${escapeHtml(sc.name)}<b class="x">✕</b>`;
     b.querySelector('.x').onclick = e => { e.stopPropagation(); scenes.splice(i, 1); store.set('scenes', scenes); renderScenes(); };
@@ -956,6 +978,7 @@ function renderScenes(){
 }
 async function applyScene(sc){
   stopFx(true); stopMusic(true);
+  activeScene = sc; renderScenes();
   const done = [];
   for (const L of LIGHTS){
     const c = sc.colors[L.id]; if (!c) continue;
@@ -1128,7 +1151,7 @@ async function runSegment(t, ctx){
     }
     if (color && !all){
       if (!L.power){ L.power = true; renderPower(L); await enqueue(L, () => writeCmds(L, P(L).on())); }
-      sendColor(L, hexToRgb(color)); said.push(`${NAME} LISTO`);
+      clearScene(); sendColor(L, hexToRgb(color)); said.push(`${NAME} LISTO`);
     }
   }
   if (color && all){
