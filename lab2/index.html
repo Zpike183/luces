@@ -130,7 +130,10 @@
   body[data-tab=colores] .big-color.only-colores{display:flex!important}
   body[data-tab=colores] .rgb.only-colores{display:grid!important}
   /* estado con el auto */
-  .hero .car{width:150px;flex:none}
+  .hero > .row{flex-direction:column;align-items:stretch;gap:8px}
+  .hero .car{width:100%;height:auto;aspect-ratio:1536/800;border-radius:12px;display:block;background:#000}
+  .hero .grow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .hero .st{width:100%}
   .hero .st{font:700 10px system-ui;letter-spacing:1.4px;color:#c9c6d2}
   .hero .op{font:900 17px system-ui;letter-spacing:1px;display:flex;align-items:center;gap:6px;color:#ff9d2a}
   .hero .op::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
@@ -200,7 +203,6 @@
     .scenes{grid-template-columns:repeat(4,1fr)}
     .fxgrid{grid-template-columns:repeat(6,1fr)}
     .presets{grid-template-columns:repeat(8,1fr)}
-    .hero .car{width:190px}
   }
 </style>
 </head>
@@ -220,25 +222,27 @@
   <!-- ESTADO + TU 208 -->
   <div class="card hero" data-tabs="inicio">
     <div class="row">
-      <svg viewBox="0 0 220 110" class="car" aria-hidden="true">
+      <svg viewBox="0 120 1536 800" class="car" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <radialGradient id="cab" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="var(--c-int)" stop-opacity=".6"/><stop offset="1" stop-color="var(--c-int)" stop-opacity="0"/></radialGradient>
+          <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+          <radialGradient id="eye"><stop offset="0" stop-color="var(--c-ojos)" stop-opacity="1"/><stop offset=".55" stop-color="var(--c-ojos)" stop-opacity=".85"/><stop offset="1" stop-color="var(--c-ojos)" stop-opacity="0"/></radialGradient>
+          <radialGradient id="cab"><stop offset="0" stop-color="var(--c-int)" stop-opacity=".55"/><stop offset="1" stop-color="var(--c-int)" stop-opacity="0"/></radialGradient>
         </defs>
-        <path d="M62 44 L78 14 Q110 8 142 14 L158 44 Z" fill="#0b1118" stroke="#3a3f4a" stroke-width="1.2"/>
-        <ellipse cx="110" cy="38" rx="44" ry="16" fill="url(#cab)" class="l-int"/>
-        <path d="M22 66 Q24 50 44 46 L176 46 Q196 50 198 66 L200 90 Q200 98 190 98 L30 98 Q20 98 20 90 Z" fill="#101014" stroke="#4a4a55" stroke-width="1.2"/>
-        <path d="M50 40 q-12 -2 -14 6 q8 2 14 -1z M170 40 q12 -2 14 6 q-8 2 -14 -1z" fill="#0b0b0e" stroke="#4a4a55"/>
-        <path d="M26 60 Q40 52 74 54 L70 63 Q44 62 28 68 Z" fill="#1b1d22" stroke="#555a66" stroke-width=".8"/>
-        <path d="M194 60 Q180 52 146 54 L150 63 Q176 62 192 68 Z" fill="#1b1d22" stroke="#555a66" stroke-width=".8"/>
-        <g filter="url(#g)" stroke="var(--c-ojos)" stroke-width="2" fill="none" class="l-ojos"><circle cx="42" cy="60" r="4.5"/><circle cx="178" cy="60" r="4.5"/></g>
-        <g filter="url(#g)" stroke="var(--c-drl)" stroke-width="2" fill="none" stroke-linecap="round" class="l-drl"><path d="M30 67 Q46 62 69 62"/><path d="M190 67 Q174 62 151 62"/></g>
-        <path d="M80 62 L84 80 Q110 90 136 80 L140 62" fill="#08080a" stroke="#cfd3da" stroke-width="1.6"/>
-        <path d="M86 67 H134 M87 72 H133 M89 77 H131" stroke="#2a2a33" stroke-width="1.2"/>
-        <rect x="99" y="58" width="22" height="2" rx="1" fill="#cfd3da"/>
-        <circle cx="40" cy="86" r="5" fill="#15161a" stroke="#cfd3da" stroke-width="1.3"/>
-        <circle cx="180" cy="86" r="5" fill="#15161a" stroke="#cfd3da" stroke-width="1.3"/>
-        <rect x="28" y="96" width="20" height="9" rx="3" fill="#060607"/><rect x="172" y="96" width="20" height="9" rx="3" fill="#060607"/>
+        <image href="auto208.jpg" x="0" y="0" width="1536" height="1024" style="filter:brightness(.8)"/>
+        <!-- interiores, por el parabrisas -->
+        <ellipse class="l-int" cx="768" cy="215" rx="380" ry="95" fill="url(#cab)" style="mix-blend-mode:screen"/>
+        <!-- ojos de demonio: dentro del proyector grande -->
+        <g class="l-ojos" style="mix-blend-mode:screen">
+          <circle cx="238" cy="527" r="62" fill="url(#eye)" filter="url(#g2)" opacity=".7"/><circle cx="1298" cy="527" r="62" fill="url(#eye)" filter="url(#g2)" opacity=".7"/>
+          <circle cx="238" cy="527" r="30" fill="url(#eye)"/><circle cx="1298" cy="527" r="30" fill="url(#eye)"/>
+          <circle cx="238" cy="527" r="34" fill="none" stroke="var(--c-ojos)" stroke-width="5" filter="url(#g)"/><circle cx="1298" cy="527" r="34" fill="none" stroke="var(--c-ojos)" stroke-width="5" filter="url(#g)"/>
+        </g>
+        <!-- tiras DRL: por el borde de arriba de la óptica -->
+        <g class="l-drl" fill="none" stroke="var(--c-drl)" stroke-width="8" stroke-linecap="round" filter="url(#g)" style="mix-blend-mode:screen">
+          <path d="M183 390 C195 425 222 452 253 470 S330 525 353 547 S385 578 393 588"/>
+          <path d="M1353 390 C1341 425 1314 452 1283 470 S1206 525 1183 547 S1151 578 1143 588"/>
+        </g>
       </svg>
       <div class="grow">
         <div class="st">SISTEMA DE ILUMINACIÓN</div>
