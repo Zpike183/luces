@@ -393,6 +393,18 @@
     <label class="chk only-kitt" style="margin-top:10px"><input type="checkbox" id="vozCont"> Escucha continua (responde cuando empezás con "KITT", "208" o "K208")</label>
   </div>
 
+  <!-- VOZ DE KITT -->
+  <div class="card" data-tabs="kitt">
+    <div class="title">Voz de K.I.T.T.</div>
+    <div class="form">
+      <label>Voz<select id="vcSel"><option value="">Automática (la primera en español)</option></select></label>
+      <div class="row"><span class="sub" style="width:70px">Tono</span><input type="range" id="vcPitch" min="0.5" max="1.5" step="0.05" class="grow"><span class="sub" id="vcPitchV" style="width:38px;text-align:right"></span></div>
+      <div class="row"><span class="sub" style="width:70px">Velocidad</span><input type="range" id="vcRate" min="0.7" max="1.4" step="0.05" class="grow"><span class="sub" id="vcRateV" style="width:38px;text-align:right"></span></div>
+      <div class="row"><button class="primary grow" id="vcTest">Probar voz</button><button class="grow" id="vcKitt">Estilo KITT</button></div>
+      <span class="hint">"Estilo KITT" pone un tono más grave y un poco más lento. Las voces son las que trae el celular: en Ajustes de Android → Texto a voz se pueden descargar más.</span>
+    </div>
+  </div>
+
   <!-- TEMPORIZADORES -->
   <div class="card" data-tabs="kitt">
     <div class="title">Temporizadores</div>
@@ -1409,9 +1421,11 @@ function speak(text){
   try {
     const u = new SpeechSynthesisUtterance(text.toLowerCase());
     u.lang = 'es-AR';
-    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('es'));
-    if (v) u.voice = v;
-    u.rate = 1.05;
+    const vs = speechSynthesis.getVoices(), want = store.get('voice', '');
+    const v = (want && vs.find(v => v.voiceURI === want)) || vs.find(v => v.lang && v.lang.startsWith('es'));
+    if (v){ u.voice = v; u.lang = v.lang; }
+    u.pitch = store.get('voice-pitch', 1);
+    u.rate = store.get('voice-rate', 1.05);
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch {}
 }
@@ -1456,6 +1470,30 @@ $('#vozCont').onchange = e => { setContinuous(e.target.checked); if (continuous)
 if (location.protocol !== 'https:' && location.hostname !== 'localhost') $('#vozWarn').classList.remove('hide');
 if (!SR) $('#vozTxt').textContent = 'Este navegador no reconoce voz. Usá Chrome.';
 window.kittDirectiva = runCommand;
+
+/* ---------- Lab 2: elección de voz ---------- */
+(() => {
+  const sel = $('#vcSel'), pitch = $('#vcPitch'), rate = $('#vcRate');
+  const show = () => { $('#vcPitchV').textContent = (+pitch.value).toFixed(2); $('#vcRateV').textContent = (+rate.value).toFixed(2); };
+  pitch.value = store.get('voice-pitch', 1); rate.value = store.get('voice-rate', 1.05); show();
+  function fill(){
+    let vs = []; try { vs = speechSynthesis.getVoices(); } catch {}
+    const es = vs.filter(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+    const list = es.length ? es : vs;
+    const cur = store.get('voice', '');
+    sel.innerHTML = '<option value="">Automática (la primera en español)</option>' +
+      list.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} · ${escapeHtml(v.lang)}${v.localService ? '' : ' (en línea)'}</option>`).join('');
+    sel.value = list.some(v => v.voiceURI === cur) ? cur : '';
+  }
+  fill();
+  try { speechSynthesis.addEventListener('voiceschanged', fill); } catch {}
+  setTimeout(fill, 800);
+  sel.onchange = () => { store.set('voice', sel.value); speak('Hola, Diego. Esta es mi voz.'); };
+  pitch.oninput = rate.oninput = () => { store.set('voice-pitch', +pitch.value); store.set('voice-rate', +rate.value); show(); };
+  pitch.onchange = rate.onchange = () => speak('Sistema de iluminación operativo.');
+  $('#vcTest').onclick = () => speak('Hola, Diego. Sistema de iluminación operativo.');
+  $('#vcKitt').onclick = () => { pitch.value = 0.75; rate.value = 0.9; pitch.oninput(); speak('Entendido, Diego. Estoy listo.'); };
+})();
 
 /* ---------- Lab 2: pestañas ---------- */
 function goTab(t){
