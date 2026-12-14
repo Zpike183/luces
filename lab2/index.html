@@ -1426,8 +1426,12 @@ function speak(text){
     if (v){ u.voice = v; u.lang = v.lang; }
     u.pitch = store.get('voice-pitch', 1);
     u.rate = store.get('voice-rate', 1.05);
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  } catch {}
+    u.volume = 1;
+    u.onerror = e => log('Voz: error ' + (e.error || ''));
+    // Chrome en Android a veces "traga" la frase si se cancela y se habla en el mismo instante
+    const go = () => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch {} };
+    if (speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(go, 120); } else go();
+  } catch (e) { log('Voz: ' + e.message); }
 }
 let rec = null, listening = false, continuous = false;
 function setContinuous(on){
