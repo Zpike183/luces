@@ -1434,6 +1434,12 @@ function speak(text){
   } catch (e) { log('Voz: ' + e.message); }
 }
 let rec = null, listening = false, continuous = false;
+let pendingAct = null, pendingTimer = 0, waitMore = false;
+// "apagar", "208 apagá", "kitt prender"… sin decir qué luz
+function isBareAction(t){
+  const n = norm(t).replace(WAKE, '').replace(/[.,;:!¡?¿]/g, ' ').replace(/\s+/g, ' ').trim();
+  return /^(apag\w*|prend\w*|encend\w*|enciend\w*)$/.test(n);
+}
 function setContinuous(on){
   continuous = on; $('#vozCont').checked = on;
   $('#vozHint').textContent = on ? 'Escucha continua: empezá con "KITT", "208" o "K208"' : 'Tocá el micrófono y decí una directiva';
@@ -1450,7 +1456,18 @@ function startListening(){
     $('#vozTxt').textContent = '“' + txt + '”';
     if (r.isFinal){
       log('Escuché: ' + txt);
+      if (pendingAct){   // venía un "apagar…" esperando a qué luz
+        clearTimeout(pendingTimer);
+        const full = pendingAct + ' ' + txt; pendingAct = null;
+        runCommand(full); return;
+      }
       if (continuous && !WAKE.test(norm(txt))) return;
+      if (isBareAction(txt)){   // dijo solo "apagar" / "prender": espera un momento por si sigue "ojos", "DRL"…
+        pendingAct = txt; waitMore = true;
+        $('#vozResp').textContent = '¿CUÁL? OJOS, DRL, INTERIORES O TODAS';
+        pendingTimer = setTimeout(() => { if (pendingAct){ const t = pendingAct; pendingAct = null; runCommand(t); } }, 3000);
+        return;
+      }
       runCommand(txt);
     }
   };
@@ -1465,6 +1482,7 @@ function startListening(){
   rec.onend = () => {
     listening = false; $('#mic').classList.remove('on');
     if (continuous) setTimeout(startListening, 300);
+    else if (waitMore){ waitMore = false; setTimeout(startListening, 100); }   // sigue escuchando para la segunda parte
     else if ($('#vozTxt').textContent === 'Escuchando…') $('#vozTxt').textContent = 'Tocá el micrófono y decí una directiva';
   };
   try { rec.start(); } catch {}
