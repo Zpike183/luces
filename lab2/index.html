@@ -1370,6 +1370,8 @@ function voiceFix(t){
   // formas en que suele entender "DRL"
   t = t.replace(/ (trl|tdl|dlr|drl|derl|de rl|dr l|d rl|de r l|de erre ele|de ere ele|de r ele|dere ele|deerreele|d erre ele) /g, ' drl ');
   t = t.replace(/ (ojos? del demonio|ojos? de demonios) /g, ' ojos de demonio ');
+  // "apagar" que el micrófono escribe separado: "a pagar", "a paga", "pagá"…
+  t = t.replace(/ a (pag(?:ar|a|ale|alas|alo|ue|uen)) /g, ' a$1 ').replace(/^ (pag(?:ar|a|ale|alas|alo|ue|uen)) /, ' a$1 ');
   return t.trim();
 }
 async function runCommand(raw){
@@ -1437,7 +1439,7 @@ let rec = null, listening = false, continuous = false;
 let pendingAct = null, pendingTimer = 0, waitMore = false;
 // "apagar", "208 apagá", "kitt prender"… sin decir qué luz
 function isBareAction(t){
-  const n = norm(t).replace(WAKE, '').replace(/[.,;:!¡?¿]/g, ' ').replace(/\s+/g, ' ').trim();
+  const n = voiceFix(norm(t)).trim().replace(WAKE, '').replace(/[.,;:!¡?¿]/g, ' ').replace(/\s+/g, ' ').trim();
   return /^(apag\w*|prend\w*|encend\w*|enciend\w*)$/.test(n);
 }
 function setContinuous(on){
